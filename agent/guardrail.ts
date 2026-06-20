@@ -1,6 +1,6 @@
 import { ChatOpenAI } from "@langchain/openai";
 
-const llm = new ChatOpenAI({ model: "gpt-4o-mini", temperature: 0 });
+const llm = new ChatOpenAI({ model: "gpt-4o-mini", temperature: 0.15 });
 
 export async function esDelDominio(mensaje: string): Promise<boolean> {
   const r = await llm.invoke([

@@ -1,11 +1,7 @@
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-
-const LEVEL_BADGE: Record<string, string> = {
-  principiante: "bg-green-900 text-green-300",
-  intermedio: "bg-yellow-900 text-yellow-300",
-  avanzado: "bg-red-900 text-red-300",
-};
+import CourseCard from "@/components/CourseCard";
+import Button from "@/components/Button";
+import FeaturesSection from "@/components/FeaturesSection";
 
 export default async function HomePage() {
   const supabase = createClient();
@@ -17,43 +13,44 @@ export default async function HomePage() {
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-12">
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold text-white mb-4">Cursos de Datos e IA</h1>
-        <p className="text-gray-400 text-lg max-w-xl mx-auto">
-          Aprende con proyectos reales. Desde cero hasta producción.
+      {/* Hero */}
+      <div className="text-center mb-16">
+        <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 tracking-tight">
+          Cursos que te llevan de
+          <span className="text-orange-400 block">cero a producción en datos e IA</span>
+        </h1>
+        <p className="text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">
+          No cursos grabados hace 3 años. Aprendé con proyectos reales, IA como aliada
+          y contenido actualizado al 2026. Desde automatización sin código hasta agentes con LangGraph.
         </p>
-        <Link
-          href="/chat"
-          className="inline-block mt-6 bg-orange-500 hover:bg-orange-400 text-white font-semibold px-6 py-3 rounded-lg transition-colors"
-        >
-          Habla con el Asistente IA →
-        </Link>
+        <div className="mt-8 flex gap-4 justify-center">
+          <Button href="/chat" variant="primary">
+            Asesoría personalizada gratis
+          </Button>
+          <Button href="#catalogo" variant="secondary">
+            Ver catálogo
+          </Button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <FeaturesSection />
+
+      {/* Catalog */}
+      <div id="catalogo" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {courses?.map((c) => (
-          <Link
-            key={c.slug}
-            href={`/cursos/${c.slug}`}
-            className="group bg-gray-900 border border-gray-800 rounded-xl p-6 hover:border-orange-500 transition-colors"
-          >
-            <div className="flex items-start justify-between mb-3">
-              <span
-                className={`text-xs font-medium px-2 py-1 rounded-full ${
-                  LEVEL_BADGE[c.level ?? "principiante"] ?? LEVEL_BADGE.principiante
-                }`}
-              >
-                {c.level}
-              </span>
-              <span className="text-gray-500 text-sm">{c.duration_hours}h</span>
-            </div>
-            <h2 className="text-lg font-semibold text-white mb-2 group-hover:text-orange-300 transition-colors">
-              {c.name}
-            </h2>
-            <p className="text-gray-400 text-sm line-clamp-3 mb-4">{c.description}</p>
-            <div className="text-orange-400 font-bold text-xl">${c.price_usd} USD</div>
-          </Link>
+          <CourseCard key={c.slug} {...c} />
         ))}
+      </div>
+
+      {/* CTA final */}
+      <div className="text-center mt-16 py-12 border-t border-gray-800">
+        <h2 className="text-2xl font-bold text-white mb-3">No sabés por dónde arrancar?</h2>
+        <p className="text-gray-400 mb-6 max-w-lg mx-auto">
+          Decime qué querés lograr y te recomiendo el curso exacto en 30 segundos.
+        </p>
+        <Button href="/chat" variant="primary">
+          Hablar con el asistente
+        </Button>
       </div>
     </div>
   );

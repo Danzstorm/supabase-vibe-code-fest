@@ -56,12 +56,16 @@ Deno.serve(async (req) => {
     );
   }
 
-  // 3) Inscribir
-  const { error: e3 } = await supabase.from("enrollments").insert({
-    student_id: student.id,
-    course_id: course.id,
-    price_paid: course.price_usd,
-  });
+  // 3) Inscribir + obtener id de la inscripción
+  const { data: enrollment, error: e3 } = await supabase
+    .from("enrollments")
+    .insert({
+      student_id: student.id,
+      course_id: course.id,
+      price_paid: course.price_usd,
+    })
+    .select("id")
+    .single();
 
   if (e3) {
     const msg = e3.code === "23505"
@@ -75,14 +79,7 @@ Deno.serve(async (req) => {
 
   // 4) Registrar pago simulado
   await supabase.from("payments").insert({
-    enrollment_id: (
-      await supabase
-        .from("enrollments")
-        .select("id")
-        .eq("student_id", student.id)
-        .eq("course_id", course.id)
-        .single()
-    ).data!.id,
+    enrollment_id: enrollment.id,
     amount_usd: course.price_usd,
     status: "paid",
     provider: "demo",
